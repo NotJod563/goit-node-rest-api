@@ -1,54 +1,31 @@
-import fs from "fs/promises";
-import path from "path";
-import { randomUUID } from "crypto";
-
-const contactsPath = path.resolve("db", "contacts.json");
-
-const readContacts = async () => {
-  const data = await fs.readFile(contactsPath, "utf8");
-  return JSON.parse(data);
-};
-
-const writeContacts = async (contacts) => {
-  await fs.writeFile(contactsPath, JSON.stringify(contacts, null, 2), "utf8");
-};
+import { Contact } from "../models/contact.js";
 
 export const listContacts = async () => {
-  return await readContacts();
+  const rows = await Contact.findAll();
+  return rows.map(r => r.toJSON());
 };
 
-export const getContactById = async (id) => {
-  const contacts = await readContacts();
-  return contacts.find((c) => c.id === id) || null;
+export const getContactById = async id => {
+  const row = await Contact.findByPk(id);
+  return row ? row.toJSON() : null;
 };
 
-export const removeContact = async (id) => {
-  const contacts = await readContacts();
-  const idx = contacts.findIndex((c) => c.id === id);
-  if (idx === -1) return null;
-  const [removed] = contacts.splice(idx, 1);
-  await writeContacts(contacts);
+export const removeContact = async id => {
+  const row = await Contact.findByPk(id);
+  if (!row) return null;
+  const removed = row.toJSON();
+  await row.destroy();
   return removed;
 };
 
-export const addContact = async ({ name, email, phone }) => {
-  const contacts = await readContacts();
-  const newContact = {
-    id: randomUUID(),
-    name,
-    email,
-    phone,
-  };
-  contacts.push(newContact);
-  await writeContacts(contacts);
-  return newContact;
+export const addContact = async ({ name, email, phone, favorite }) => {
+  const row = await Contact.create({ name, email, phone, favorite });
+  return row.toJSON();
 };
 
 export const updateContact = async (id, data) => {
-  const contacts = await readContacts();
-  const idx = contacts.findIndex((c) => c.id === id);
-  if (idx === -1) return null;
-  contacts[idx] = { ...contacts[idx], ...data };
-  await writeContacts(contacts);
-  return contacts[idx];
+  const row = await Contact.findByPk(id);
+  if (!row) return null;
+  await row.update(data);
+  return row.toJSON();
 };
