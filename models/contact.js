@@ -4,6 +4,10 @@ import sequelize from "../db/sequelize.js";
 export const Contact = sequelize.define(
   "contact",
   {
+    owner: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
     name: {
       type: DataTypes.STRING,
       allowNull: false,
