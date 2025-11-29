@@ -6,9 +6,9 @@ import cors from "cors";
 import contactsRouter from "./routes/contactsRouter.js";
 import sequelize from "./db/sequelize.js";
 import authRouter from "./routes/authRouter.js";
-
 const app = express();
 
+app.use(express.static("public"));
 app.use(morgan("dev"));
 app.use(cors());
 app.use(express.json());
